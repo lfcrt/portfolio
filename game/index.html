@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Schrödinger II</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<meta name="generator" content="Scirra Construct">
+<script>
+/* Volume général réduit pour le portfolio */
+(function(){var G=0.3,P=AudioNode.prototype.connect,M=new WeakMap();
+AudioNode.prototype.connect=function(d){if(typeof AudioDestinationNode!="undefined"&&d instanceof AudioDestinationNode){var c=d.context,g=M.get(c);if(!g){g=c.createGain();g.gain.value=G;P.call(g,d);M.set(c,g)}var a=Array.prototype.slice.call(arguments);a[0]=g;return P.apply(this,a)}return P.apply(this,arguments)};
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript><div id="notSupportedWrap"><h2 id="notSupportedTitle">Ce jeu a besoin de JavaScript</h2></div></noscript>
+<script src="scripts/modernjscheck.js"></script>
+<script src="scripts/supportcheck.js"></script>
+<script src="scripts/main.js" type="module"></script>
+</body>
+</html>

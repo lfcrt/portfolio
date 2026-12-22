@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shelter — jouer</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0e0c;overflow:hidden;font:600 14px/1.4 Montserrat,system-ui,sans-serif;color:#eef0e6}
+canvas{display:block;width:100%;height:100%;outline:0;background:#0b0e0c}
+#ld{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#0b0e0c}
+#ld b{font:400 28px/1 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#dcf230}
+#bar{width:min(320px,70vw);height:10px;background:#26302b;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+#bar i{display:block;height:100%;width:0;background:#dcf230;box-shadow:0 0 10px #dcf230;transition:width .2s}
+#ld small{color:#9aa39c}
+#err{position:absolute;inset:0;display:none;place-content:center;text-align:center;padding:30px;background:#0b0e0c;color:#eef0e6}
+</style></head><body>
+<script>
+{const _f=window.fetch.bind(window);const MAP={'/Build/shelter.data':'Build/shelter.data.txt','/Build/shelter.wasm':'Build/shelter.wasm.txt'};const memo={};
+const load=u=>memo[u]||(memo[u]=_f(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(t=>{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(a=>new Uint8Array(a)));
+window.fetch=function(u,o){let k=typeof u==='string'?u:(u&&u.url)||'';try{k=new URL(k,location.href).pathname}catch(_){}for(const key in MAP)if(k.endsWith(key))return load(MAP[key]).then(b=>new Response(b.slice(),{status:200,headers:{'Content-Type':key.endsWith('.wasm')?'application/wasm':'application/octet-stream','Content-Length':String(b.length)}}));return _f(u,o)}}
+</script>
+<script>
+/* Le build lit les touches par position physique (QWERTY). On renvoie la lettre réellement tapée, pour que les contrôles marchent en AZERTY. */
+{const fix=e=>{if(e._fx||!e.key||e.key.length!==1)return;const L=e.key.toUpperCase();if(L<'A'||L>'Z')return;const want='Key'+L;if(e.code===want)return;
+ e.stopImmediatePropagation();e.preventDefault();const n=new KeyboardEvent(e.type,{key:e.key,code:want,location:e.location,repeat:e.repeat,ctrlKey:e.ctrlKey,shiftKey:e.shiftKey,altKey:e.altKey,metaKey:e.metaKey,bubbles:true,cancelable:true,composed:true});
+ const kc=L.charCodeAt(0);Object.defineProperty(n,'keyCode',{get:()=>kc});Object.defineProperty(n,'which',{get:()=>kc});n._fx=1;(e.target||window).dispatchEvent(n)};
+ ['keydown','keyup','keypress'].forEach(t=>window.addEventListener(t,fix,true))}
+</script>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="ld"><b>Shelter</b><div id="bar"><i></i></div><small id="pc">Chargement… 0 %</small></div>
+<div id="err"></div>
+<script>
+{const c=document.getElementById('c'),bar=document.querySelector('#bar i'),pc=document.getElementById('pc'),ld=document.getElementById('ld');
+const fail=m=>{const e=document.getElementById('err');e.style.display='grid';e.textContent='Impossible de lancer le jeu dans ce navigateur. '+(m||'')};
+c.addEventListener('click',()=>c.focus());
+const s=document.createElement('script');s.src='Build/shelter.loader.js';
+s.onload=()=>createUnityInstance(c,{dataUrl:'Build/shelter.data',frameworkUrl:'Build/shelter.framework.js',codeUrl:'Build/shelter.wasm',streamingAssetsUrl:'StreamingAssets',companyName:'LancelotFoucart',productName:'shelter_blocking',productVersion:'0.1',showBanner:(m,t)=>{if(t==='error')fail(m)}},
+ p=>{const v=Math.round(p*100);bar.style.width=v+'%';pc.textContent='Chargement… '+v+' %'})
+ .then(u=>{window.unityInstance=u;ld.remove();c.focus()}).catch(e=>fail(String(e)));
+s.onerror=()=>fail();document.body.appendChild(s)}
+</script></body></html>

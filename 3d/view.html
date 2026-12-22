@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viewer 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0e0c;font:600 14px/1.4 Montserrat,system-ui,sans-serif;color:#eef0e6}
+#v{position:absolute;inset:0}
+#ld{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#0b0e0c;z-index:5}
+#bar{width:min(300px,70vw);height:9px;background:#26302b;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+#bar i{display:block;height:100%;width:0;background:#dcf230;box-shadow:0 0 10px #dcf230;transition:width .2s}
+#ld small{color:#9aa39c}
+</style>
+<script>
+/* Le site ne sert pas les .mview : ils sont stockés en base64 (.mview.txt) et décodés ici avant d'être passés au lecteur Marmoset. */
+{const RX=window.XMLHttpRequest,isM=u=>/\.mview(\?|#|$)/i.test(u||'');
+ function X(){this._r=new RX();this.status=0;this.response=null;this.responseType='';this.readyState=0}
+ X.prototype.open=function(m,u,a){this._u=u;if(!isM(u))this._r.open(m,u,a!==false)};
+ X.prototype.setRequestHeader=function(k,v){if(!isM(this._u))this._r.setRequestHeader(k,v)};
+ X.prototype.getResponseHeader=function(k){return isM(this._u)?null:this._r.getResponseHeader(k)};
+ X.prototype.abort=function(){try{this._r.abort()}catch(e){}};
+ X.prototype.send=function(b){const self=this;
+  if(!isM(this._u)){const r=this._r;r.responseType=this.responseType;
+   ['onload','onerror','onprogress','onreadystatechange'].forEach(k=>{if(self[k])r[k]=e=>{self.status=r.status;self.readyState=r.readyState;self.response=r.response;try{self.responseText=r.responseText}catch(_){}self[k].call(self,e)}});r.send(b);return}
+  const xr=new RX();xr.open('GET',this._u.replace(/\.mview(?=$|\?|#)/i,'.mview.txt'),true);
+  xr.onprogress=e=>{self.onprogress&&self.onprogress({loaded:e.loaded*.75,total:(e.total||0)*.75,lengthComputable:e.lengthComputable})};
+  xr.onload=()=>{if(xr.status!==200){self.onerror&&self.onerror({});return}const s=atob(xr.responseText),u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i);
+   self.status=200;self.readyState=4;self.response=u8.buffer;self.onload&&self.onload({})};
+  xr.onerror=()=>{self.onerror&&self.onerror({})};xr.send()};
+ window.XMLHttpRequest=X}
+</script>
+<script src="marmoset.js"></script>
+</head><body>
+<div id="v"></div>
+<script>
+{const key=(location.hash||'').slice(1).replace(/[^a-z0-9_-]/gi,''),box=document.getElementById('v');
+ if(window.marmoset&&key){marmoset.noUserInterface=false;
+  const v=new marmoset.WebViewer(innerWidth,innerHeight,'m/'+key+'.mview');box.appendChild(v.domRoot);v.loadScene();window.viewer=v;
+  window.techView=i=>{try{const sd=v.stripData||(v.ui&&v.ui.stripData);sd.selectedStrip=(i==null?sd.STRIP_NONE:i);sd.animationActive=!0;v.wake();v.ui&&v.ui.refreshUI&&v.ui.refreshUI();return true}catch(e){return false}};
+  addEventListener('resize',()=>{try{v.resize(innerWidth,innerHeight)}catch(e){}})}
+ else box.textContent='Le modèle n\'a pas pu se charger.'}
+</script>
+</body></html>
