@@ -840,6 +840,26 @@ body[data-mode=menu] .bg .par{opacity:0}
 .m3go b{background:var(--acid);color:var(--blk);padding:10px 18px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 .m3go small{color:#fff;text-shadow:0 1px 4px #000}
 .m3v .gbox{height:100%;aspect-ratio:auto}
+
+/* mobile v2 */
+.card .cb{position:relative;z-index:1;background:var(--blk)}
+@media(max-width:860px){
+nav.top .lg{display:none}
+.foot{position:static!important;margin:28px 0 0!important;background:none!important;padding:14px max(4vw,18px) 0!important;flex-wrap:wrap!important}
+.pgv .back,.back{bottom:14px!important;right:12px!important;font-size:15px;min-height:40px;padding:7px 14px;box-shadow:4px 4px 0 var(--acid)}
+.pgv>.stage{padding-bottom:28px!important}
+.pgv>.pnav{margin-bottom:20px!important}
+.pgv{padding-bottom:70px}
+.ctabs.big{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+.ctabs.big button{padding:10px 4px!important;justify-content:center!important;text-align:center;min-width:0}
+.ctabs.big small{display:none!important}
+.ctabs.big b{font-size:clamp(18px,5.4vw,24px)!important}
+.team li{flex-direction:column;align-items:flex-start;gap:2px}
+.gbox .gplay{padding:10px 18px;font-size:18px}
+.gbox .gplay small{font-size:11px}
+.card p,.team span{font-size:14px}
+.scene{height:min(56svh,440px)!important}
+}
 </style>
 <script>
 {
@@ -1328,7 +1348,7 @@ app.addEventListener('click',e=>{
  if(t.closest('[data-dt]')){dTab[cur]=+t.closest('[data-dt]').dataset.dt;snd('move');app.querySelectorAll('[data-dt]').forEach(b=>b.classList.toggle('on',b===t.closest('[data-dt]')));document.getElementById('deepw').innerHTML=deepInner(P()[cur]);initAnims();return}
  if(t.closest('[data-ct]')){cTab=+t.closest('[data-ct]').dataset.ct;snd('move');render(cur);return}
  if(t.closest('[data-m3]')){load3d(+t.closest('[data-m3]').dataset.m3);return}
- if(t.closest('[data-mus]')){music=!music;store.set('pf-music',music?'on':'off');snd('ok');bgm(music);app.querySelectorAll('[data-mus]').forEach(b=>{b.classList.toggle('on',music);b.setAttribute('aria-pressed',music);b.textContent='♫ '+(music?'on':'off')});return}
+ if(t.closest('[data-mus]')){music=!music;store.set('pf-music',music?'on':'off');snd('ok');bgm(music&&!mediaBusy());app.querySelectorAll('[data-mus]').forEach(b=>{b.classList.toggle('on',music);b.setAttribute('aria-pressed',music);b.textContent='♫ '+(music?'on':'off')});return}
  if(t.closest('[data-snd]')){sound=!sound;store.set('pf-sound',sound?'on':'off');snd('ok');app.querySelectorAll('[data-snd]').forEach(b=>{b.classList.toggle('on',sound);b.setAttribute('aria-pressed',sound);b.textContent='♪ '+(sound?'on':'off')});return}
  if(t.closest('[data-playlast]')){midx.schrodinger=0;go('schrodinger');return}
  if(x=t.closest('[data-copy]')){navigator.clipboard.writeText(x.dataset.copy).then(()=>say(lang==='en'?'Address copied':'Adresse copiée')).catch(()=>say(x.dataset.copy));snd('ok');return}
@@ -1350,7 +1370,7 @@ app.addEventListener('click',e=>{
 });
 app.addEventListener('mouseover',e=>{const b=e.target.closest('.mi');if(b&&isMenu())setSel(+b.dataset.i)});
 app.addEventListener('focusin',e=>{const b=e.target.closest('.mi');if(b&&isMenu())setSel(+b.dataset.i)});
-let opened=false;
+let opened=false; let mBusy=false;function mediaBusy(){return [...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended)||!!document.querySelector('#gscr iframe,.gbox iframe,.m3v[data-mus] iframe')} function syncMus(){const b=mediaBusy();if(b===mBusy)return;mBusy=b;if(music&&opened)bgm(!b)} ['play','pause','ended','emptied'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.tagName==='VIDEO')syncMus()},true)); new MutationObserver(()=>{cancelAnimationFrame(syncMus.r);syncMus.r=requestAnimationFrame(syncMus)}).observe(document.body,{childList:true,subtree:true});
 function enter(){if(opened)return;opened=true;snd('open');if(music)bgm(true);
  if(reduce){splash.classList.add('gone');render(cur);return}
  splash.classList.add('open');setTimeout(()=>render(cur),420);setTimeout(()=>splash.classList.add('gone'),1050)}
